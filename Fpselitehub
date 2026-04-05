@@ -1,6 +1,6 @@
 --[[
     ELITE HUB - "LOYALTY CHECK" EDITION (ADMIN SPECIAL)
-    "Ya Elit olursun ya da bu galaksiden yok olursun."
+    "Either be Elite, or vanish from this galaxy."
     Developed by DELTA-X (Admin Special Edition)
     Year: 2026
 ]]
@@ -14,7 +14,84 @@ local LocalPlayer = Players.LocalPlayer
 -- 🚀 FPS UNLOCKER
 if setfpscap then setfpscap(999) end
 
--- 🎯 ANA SCRIPT FONKSİYONU
+-- 💬 CHAT FUNCTION
+local function EliteSay(msg)
+    local channel = TextChatService:FindFirstChild("TextChannels") and TextChatService.TextChannels:FindFirstChild("RBXGeneral")
+    if channel then
+        channel:SendAsync(msg)
+    else
+        local chatEvents = game:GetService("ReplicatedStorage"):FindFirstChild("DefaultChatSystemChatEvents")
+        if chatEvents then
+            chatEvents.SayMessageRequest:FireServer(msg, "All")
+        end
+    end
+end
+
+-- 🛡️ LOYALTY CHECK SCREEN
+local function ShowLoyaltyCheck()
+    local CheckGui = Instance.new("ScreenGui", game:GetService("CoreGui"))
+    CheckGui.Name = "EliteLoyalty"
+    
+    local Frame = Instance.new("Frame", CheckGui)
+    Frame.BackgroundColor3 = Color3.fromRGB(10, 10, 10)
+    Frame.Size = UDim2.new(0, 300, 0, 200)
+    Frame.Position = UDim2.new(0.5, -150, 0.5, -100)
+    Instance.new("UICorner", Frame).CornerRadius = UDim.new(0, 15)
+    
+    local Border = Instance.new("UIStroke", Frame)
+    Border.Color = Color3.fromRGB(212, 175, 55) -- Gold Edition
+    Border.Thickness = 2
+    
+    local Question = Instance.new("TextLabel", Frame)
+    Question.Size = UDim2.new(1, 0, 0, 50)
+    Question.BackgroundTransparency = 1
+    Question.Font = Enum.Font.GothamBold
+    Question.Text = "ELITE AUTHENTICATION"
+    Question.TextColor3 = Color3.new(1, 1, 1)
+    Question.TextSize = 18
+    
+    local SubText = Instance.new("TextLabel", Frame)
+    SubText.Position = UDim2.new(0, 0, 0, 40)
+    SubText.Size = UDim2.new(1, 0, 0, 30)
+    SubText.BackgroundTransparency = 1
+    SubText.Font = Enum.Font.Gotham
+    SubText.Text = "Are you a commoner or an ELITE?"
+    SubText.TextColor3 = Color3.fromRGB(150, 150, 150)
+    SubText.TextSize = 14
+
+    local EliteBtn = Instance.new("TextButton", Frame)
+    EliteBtn.Name = "Elite"
+    EliteBtn.Position = UDim2.new(0.05, 0, 0.6, 0)
+    EliteBtn.Size = UDim2.new(0.4, 0, 0.25, 0)
+    EliteBtn.BackgroundColor3 = Color3.fromRGB(212, 175, 55)
+    EliteBtn.Font = Enum.Font.GothamBold
+    EliteBtn.Text = "ELITE"
+    EliteBtn.TextColor3 = Color3.fromRGB(0, 0, 0)
+    Instance.new("UICorner", EliteBtn)
+
+    local RegularBtn = Instance.new("TextButton", Frame)
+    RegularBtn.Name = "Regular"
+    RegularBtn.Position = UDim2.new(0.55, 0, 0.6, 0)
+    RegularBtn.Size = UDim2.new(0.4, 0, 0.25, 0)
+    RegularBtn.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+    RegularBtn.Font = Enum.Font.GothamBold
+    RegularBtn.Text = "COMMONER"
+    RegularBtn.TextColor3 = Color3.new(0.6, 0.6, 0.6)
+    Instance.new("UICorner", RegularBtn)
+
+    EliteBtn.MouseButton1Click:Connect(function()
+        CheckGui:Destroy()
+        StartEliteHub()
+    end)
+
+    RegularBtn.MouseButton1Click:Connect(function()
+        EliteSay("Commoners have no place in this galaxy.")
+        task.wait(1)
+        LocalPlayer:Kick("Elite Hub: Access Denied.")
+    end)
+end
+
+-- 🎯 MAIN SCRIPT
 function StartEliteHub()
     _G.EliteHub_Enabled = true
     _G.Hitbox_Size = 16 
@@ -91,7 +168,7 @@ function StartEliteHub()
         hum.HealthChanged:Connect(function(newHealth)
             if newHealth < lastHealth then
                 if tick() - _G.Last_Hit_Notify_Tick > 3 then
-                    task.spawn(function() ShowEliteNotify("ELITE koruması devrede: Birisi sana vuruyor!") end)
+                    task.spawn(function() ShowEliteNotify("ELITE Protection: Taking damage!") end)
                     _G.Last_Hit_Notify_Tick = tick()
                 end
                 hum.Health = 100
@@ -114,7 +191,7 @@ function StartEliteHub()
                     
                     if dist < _G.Radar_Radius then
                         if tick() - _G.Last_Notify_Tick > 10 then 
-                            task.spawn(function() ShowEliteNotify("Yakınlarda birisi var.") end)
+                            task.spawn(function() ShowEliteNotify("Entity detected in proximity.") end)
                             _G.Last_Notify_Tick = tick()
                         end
                     end
@@ -132,5 +209,5 @@ function StartEliteHub()
     end)
 end
 
--- Direkt başlatıyoruz!
-StartEliteHub()
+ShowLoyaltyCheck()
+ 
