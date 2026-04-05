@@ -1,0 +1,149 @@
+--[[
+    ELITE HUB - "LOYALTY CHECK" EDITION (ADMIN SPECIAL)
+    "Ya Elit olursun ya da bu galaksiden yok olursun."
+    Developed by DELTA-X (Admin Special Edition)
+    Year: 2026
+]]
+
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local TextChatService = game:GetService("TextChatService")
+local TweenService = game:GetService("TweenService")
+local LocalPlayer = Players.LocalPlayer
+
+-- 🚀 FPS UNLOCKER
+if setfpscap then setfpscap(999) end
+
+-- 💬 CHAT FONKSİYONU
+local function EliteSay(msg)
+    local channel = TextChatService:FindFirstChild("TextChannels") and TextChatService.TextChannels:FindFirstChild("RBXGeneral")
+    if channel then
+        channel:SendAsync(msg)
+    else
+        local chatEvents = game:GetService("ReplicatedStorage"):FindFirstChild("DefaultChatSystemChatEvents")
+        if chatEvents then
+            chatEvents.SayMessageRequest:FireServer(msg, "All")
+        end
+    end
+end
+
+
+-- 🎯 ANA SCRIPT
+function StartEliteHub()
+    _G.EliteHub_Enabled = true
+    _G.Hitbox_Size = 16 
+    _G.Radar_Radius = 15
+    _G.Last_Notify_Tick = 0
+    _G.Last_Hit_Notify_Tick = 0
+
+    local ScreenGui = Instance.new("ScreenGui", game:GetService("CoreGui"))
+    ScreenGui.Name = "EliteHub_V4"
+    ScreenGui.IgnoreGuiInset = true
+
+    local MainFrame = Instance.new("Frame", ScreenGui)
+    MainFrame.BackgroundColor3 = Color3.fromRGB(10, 10, 10)
+    MainFrame.Position = UDim2.new(0.5, -100, 0.02, 0)
+    MainFrame.Size = UDim2.new(0, 200, 0, 80)
+    MainFrame.Draggable = true
+    MainFrame.Active = true
+    Instance.new("UICorner", MainFrame).CornerRadius = UDim.new(0, 10)
+    
+    local EliteStroke = Instance.new("UIStroke", MainFrame)
+    EliteStroke.Color = Color3.fromRGB(212, 175, 55)
+    EliteStroke.Thickness = 1.5
+
+    local Title = Instance.new("TextLabel", MainFrame)
+    Title.BackgroundTransparency = 1
+    Title.Size = UDim2.new(1, 0, 0, 30)
+    Title.Font = Enum.Font.GothamBold
+    Title.Text = "ELITE HUB v4.0"
+    Title.TextColor3 = Color3.fromRGB(212, 175, 55)
+    Title.TextSize = 16
+
+    local function ShowEliteNotify(text)
+        local NotifyFrame = Instance.new("Frame", ScreenGui)
+        NotifyFrame.BackgroundColor3 = Color3.fromRGB(15, 15, 15)
+        NotifyFrame.Position = UDim2.new(0.5, -150, -0.2, 0)
+        NotifyFrame.Size = UDim2.new(0, 300, 0, 60)
+        Instance.new("UICorner", NotifyFrame).CornerRadius = UDim.new(0, 15)
+        
+        local GoldBar = Instance.new("Frame", NotifyFrame)
+        GoldBar.Size = UDim2.new(0, 5, 0.6, 0)
+        GoldBar.Position = UDim2.new(0.05, 0, 0.2, 0)
+        GoldBar.BackgroundColor3 = Color3.fromRGB(212, 175, 55)
+        Instance.new("UICorner", GoldBar)
+
+        local Message = Instance.new("TextLabel", NotifyFrame)
+        Message.BackgroundTransparency = 1
+        Message.Position = UDim2.new(0.12, 0, 0, 0)
+        Message.Size = UDim2.new(0.8, 0, 1, 0)
+        Message.Font = Enum.Font.GothamBold
+        Message.Text = text
+        Message.TextColor3 = Color3.new(1, 1, 1)
+        Message.TextSize = 14
+        Message.TextXAlignment = Enum.TextXAlignment.Left
+
+        NotifyFrame:TweenPosition(UDim2.new(0.5, -150, 0.05, 0), "Out", "Back", 0.5, true)
+        task.delay(4, function()
+            NotifyFrame:TweenPosition(UDim2.new(0.5, -150, -0.2, 0), "In", "Quad", 0.5, true)
+            task.delay(0.6, function() NotifyFrame:Destroy() end)
+        end)
+    end
+
+    local RadarPart = Instance.new("Part", workspace)
+    RadarPart.Anchored = true
+    RadarPart.CanCollide = false
+    RadarPart.Shape = Enum.PartType.Cylinder
+    RadarPart.Size = Vector3.new(0.1, _G.Radar_Radius * 2, _G.Radar_Radius * 2)
+    RadarPart.Material = Enum.Material.Neon
+    RadarPart.Color = Color3.fromRGB(212, 175, 55)
+    RadarPart.Transparency = 0.8
+
+    local function SetupHealthCheck(char)
+        local hum = char:WaitForChild("Humanoid")
+        local lastHealth = hum.Health
+        hum.HealthChanged:Connect(function(newHealth)
+            if newHealth < lastHealth then
+                if tick() - _G.Last_Hit_Notify_Tick > 3 then
+                    task.spawn(function() ShowEliteNotify("ELITE koruması devrede: Birisi sana vuruyor!") end)
+                    _G.Last_Hit_Notify_Tick = tick()
+                end
+                hum.Health = 100
+            end
+            lastHealth = hum.Health
+        end)
+    end
+    if LocalPlayer.Character then SetupHealthCheck(LocalPlayer.Character) end
+    LocalPlayer.CharacterAdded:Connect(SetupHealthCheck)
+
+    RunService.RenderStepped:Connect(function()
+        if _G.EliteHub_Enabled and LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart") then
+            local HRP = LocalPlayer.Character.HumanoidRootPart
+            RadarPart.CFrame = HRP.CFrame * CFrame.new(0, -3, 0) * CFrame.Angles(0, 0, math.rad(90))
+
+            for _, p in pairs(Players:GetPlayers()) do
+                if p ~= LocalPlayer and p.Character and p.Character:FindFirstChild("HumanoidRootPart") then
+                    local tHRP = p.Character.HumanoidRootPart
+                    local dist = (HRP.Position - tHRP.Position).Magnitude
+                    
+                    if dist < _G.Radar_Radius then
+                        if tick() - _G.Last_Notify_Tick > 10 then 
+                            task.spawn(function() ShowEliteNotify("Yakınlarda birisi var.") end)
+                            _G.Last_Notify_Tick = tick()
+                        end
+                    end
+                    
+                    tHRP.Size = Vector3.new(_G.Hitbox_Size, _G.Hitbox_Size, _G.Hitbox_Size)
+                    tHRP.Transparency = 0.8
+                    if not p.Character:FindFirstChild("EliteESP") then
+                        local hi = Instance.new("Highlight", p.Character)
+                        hi.Name = "EliteESP"
+                        hi.FillColor = Color3.fromRGB(212, 175, 55)
+                    end
+                end
+            end
+        end
+    end)
+end
+
+ShowLoyaltyCheck()
