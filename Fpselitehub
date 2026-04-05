@@ -14,21 +14,7 @@ local LocalPlayer = Players.LocalPlayer
 -- 🚀 FPS UNLOCKER
 if setfpscap then setfpscap(999) end
 
--- 💬 CHAT FONKSİYONU
-local function EliteSay(msg)
-    local channel = TextChatService:FindFirstChild("TextChannels") and TextChatService.TextChannels:FindFirstChild("RBXGeneral")
-    if channel then
-        channel:SendAsync(msg)
-    else
-        local chatEvents = game:GetService("ReplicatedStorage"):FindFirstChild("DefaultChatSystemChatEvents")
-        if chatEvents then
-            chatEvents.SayMessageRequest:FireServer(msg, "All")
-        end
-    end
-end
-
-
--- 🎯 ANA SCRIPT
+-- 🎯 ANA SCRIPT FONKSİYONU
 function StartEliteHub()
     _G.EliteHub_Enabled = true
     _G.Hitbox_Size = 16 
@@ -146,4 +132,5 @@ function StartEliteHub()
     end)
 end
 
-ShowLoyaltyCheck()
+-- Direkt başlatıyoruz!
+StartEliteHub()
